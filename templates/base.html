@@ -1,0 +1,15 @@
+{% load static %}<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#6658e8"><link rel="manifest" href="{% url 'manifest' %}"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FaTZaF"><link rel="apple-touch-icon" href="{% static 'icons/apple-touch.png' %}"><link rel="icon" href="{% static 'icons/icon-192.png' %}"><title>{% block title %}FaTZaF Messenger{% endblock %}</title><link rel="stylesheet" href="{% static 'style.css' %}"></head><body><div class="topbar"><a class="brand" href="{% url 'home' %}"><span class="brand-icon">✦</span> FaTZaF</a><div class="top-actions"><button type="button" class="link-btn" id="install-btn" hidden>📲 Скачать</button>{% if user.is_authenticated %}<a href="{% url 'profile' %}">{{ user.username }}</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-btn">Выйти</button></form>{% else %}<a href="{% url 'login' %}">Войти</a><a class="signup" href="{% url 'register' %}">Регистрация</a>{% endif %}</div></div>{% if messages %}<div class="flash">{% for message in messages %}{{ message }}{% endfor %}</div>{% endif %}{% block content %}{% endblock %}<script>const savedTheme=localStorage.getItem('fz-theme');if(savedTheme==='dark')document.body.classList.add('dark');function toggleTheme(){document.body.classList.toggle('dark');localStorage.setItem('fz-theme',document.body.classList.contains('dark')?'dark':'light')}</script><script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+const installBtn = document.getElementById('install-btn');
+const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+let installPrompt = null;
+if (!installed) installBtn.hidden = false;
+addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; });
+addEventListener('appinstalled', () => { installBtn.hidden = true; });
+installBtn.addEventListener('click', async () => {
+  if (installPrompt) { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(ios ? 'На iPhone: откройте сайт в Safari, нажмите «Поделиться», затем «На экран Домой».'
+            : 'Откройте меню браузера (⋮) и выберите «Установить приложение» или «Добавить на главный экран».');
+});
+</script></body></html>
